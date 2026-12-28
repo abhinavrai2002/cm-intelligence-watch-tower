@@ -1,0 +1,38 @@
+# ==============================================================================
+# CM Intelligence Watchtower — Development / Staging Docker Compose
+# ==============================================================================
+
+version: "3.8"
+
+services:
+  backend-dev:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: watchtower_backend_dev
+    ports:
+      - "8000:8000"
+    environment:
+      ENVIRONMENT: development
+      DEBUG: "true"
+      DATA_SOURCE_MODE: DEMO_MODE
+      DATABASE_URL: sqlite+aiosqlite:///./dev.db
+    volumes:
+      - ./backend/app:/app/app
+      - ./backend/scripts:/app/scripts
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  frontend-dev:
+    image: node:20-alpine
+    container_name: watchtower_frontend_dev
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: ["npm", "run", "dev"]
+    depends_on:
+      - backend-dev
